@@ -5,7 +5,7 @@ def style_background_home():
     st.markdown("""
         <style>
             .stApp {
-                background: #5B65F2 !important;
+                background: #5865F2 !important;
             }
 
             .stApp div[data-testid="stColumn"] {
@@ -55,7 +55,7 @@ def style_base_layout():
                 font-family: 'Climate Crisis', sans-serif !important;
                 font-size: 2rem !important;
                 line-height: 0.9 !important;
-                mergin-bottom: 0rem !important;
+                margin-bottom: 0rem !important;
             }
 
             h3, h4, p {
