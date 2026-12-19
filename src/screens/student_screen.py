@@ -6,9 +6,9 @@ import time
 from src.ui.base_layout import style_background_dashboard, style_base_layout
 from src.components.header import header_dashboard
 from src.components.footer import footer_dashboard
-from src.pipelines.face_pipeline import predict_attendence, get_face_embeddings, train_classifier
+from src.pipelines.face_pipeline import predict_attendance, get_face_embeddings, train_classifier
 from src.pipelines.voice_pipeline import get_voice_embedding
-from src.database.db import get_all_students, create_student, get_student_subjects, get_student_attendence, unenroll_student_to_subject
+from src.database.db import get_all_students, create_student, get_student_subjects, get_student_attendance, unenroll_student_to_subject
 from src.components.dialog_enroll import enroll_dialog
 from src.components.subject_card import subject_card
 
@@ -41,12 +41,12 @@ def student_dashboard():
 
     with st.spinner('Loading your enrolled subjects..'):
         subjects = get_student_subjects(student_id)
-        logs = get_student_attendence(student_id)
+        logs = get_student_attendance(student_id)
 
     stats_map = {}
 
     for log in logs:
-        sid = log['student_id']
+        sid = log['subject_id']
         if sid not in stats_map:
             stats_map[sid] = {"total": 0, "attended": 0}
 
@@ -63,7 +63,7 @@ def student_dashboard():
         stats = stats_map.get(sid, {"total": 0, "attended": 0})
 
         def unenroll_btn():
-            if st.button("Unenroll from this course", type='tertiary', width='stretch', icon=":material/delete_forever:"):
+            if st.button("Unenroll from this course", type='tertiary', width='stretch', icon=":material/delete_forever:", key=f"unenroll_{sid}"):
                 unenroll_student_to_subject(student_id, sid)
                 st.toast(f"Unenrolled from {sub['name']} successfully!!")
                 st.rerun()
@@ -110,7 +110,7 @@ def student_screen():
         img = np.array(Image.open(photo_source))
 
         with st.spinner('AI is scanning..'):
-            detected, all_ids, num_faces = predict_attendence(img)
+            detected, all_ids, num_faces = predict_attendance(img)
 
             if num_faces == 0:
                 st.warning('Face not found!')
@@ -139,12 +139,12 @@ def student_screen():
             new_name = st.text_input("Enter your name", placeholder='Your Name')
 
             st.subheader('Optional: Voice Enrollment')
-            st.info("Enroll for voice only attendence")
+            st.info("Enroll for voice only attendance")
 
             audio_data = None
 
             try:
-                audio_data = st.audio_input('Record a short phrase like I am present, My anme is Balaji.')
+                audio_data = st.audio_input('Record a short phrase like I am present, My name is Balaji.')
             except Exception:
                 st.error('Audio Data failed!')
 

@@ -6,15 +6,15 @@ from src.ui.base_layout import style_background_dashboard, style_base_layout
 from src.components.header import header_dashboard
 from src.components.footer import footer_dashboard
 
-from src.database.db import check_teacher_exists, create_teacher, teacher_login, get_teacher_subject, get_attendence_for_teacher
+from src.database.db import check_teacher_exists, create_teacher, teacher_login, get_teacher_subjects, get_attendance_for_teacher
 from src.components.dialog_create_subject import create_subject_dialog
 from src.components.dialog_share_subject import share_subject_dialog
 from src.components.subject_card import subject_card
 from src.components.dialog_add_photo import add_photos_dialog
-from src.pipelines.face_pipeline import predict_attendence
+from src.pipelines.face_pipeline import predict_attendance
 from src.database.config import supabase
-from src.components.dialog_attendence_results import attendence_result_dialog
-from src.components.dialog_voice_attendence import voice_attendence_dialog
+from src.components.dialog_attendance_results import attendence_result_dialog
+from src.components.dialog_voice_attendance import voice_attendence_dialog
 
 def teacher_screen():
 
@@ -43,14 +43,14 @@ def teacher_dashboard():
     st.space()
 
     if "current_teacher_tab" not in st.session_state:
-        st.session_state.current_teacher_tab = "take_attendence"
+        st.session_state.current_teacher_tab = "take_attendance"
 
     tab1, tab2, tab3 = st.columns(3)
 
     with tab1:
-        type1 = "primary" if st.session_state.current_teacher_tab == "take_attendence" else "tertiary"
-        if st.button('Take Attendence', type=type1, width='stretch', icon=':material/ar_on_you:'):
-            st.session_state.current_teacher_tab = "take_attendence"
+        type1 = "primary" if st.session_state.current_teacher_tab == "take_attendance" else "tertiary"
+        if st.button('Take Attendance', type=type1, width='stretch', icon=':material/ar_on_you:'):
+            st.session_state.current_teacher_tab = "take_attendance"
             st.rerun()
             
     with tab2:
@@ -60,30 +60,30 @@ def teacher_dashboard():
             st.rerun()
 
     with tab3:
-        type3 = "primary" if st.session_state.current_teacher_tab == "attendence_records" else "tertiary"
-        if st.button('Attendence Records', type=type3, width='stretch', icon=':material/cards_stack:'):
-            st.session_state.current_teacher_tab = "attendence_records"
+        type3 = "primary" if st.session_state.current_teacher_tab == "attendance_records" else "tertiary"
+        if st.button('Attendance Records', type=type3, width='stretch', icon=':material/cards_stack:'):
+            st.session_state.current_teacher_tab = "attendance_records"
             st.rerun()
 
     st.divider()
 
-    if st.session_state.current_teacher_tab == "take_attendence":
+    if st.session_state.current_teacher_tab == "take_attendance":
         teacher_tab_take_attendence()
     if st.session_state.current_teacher_tab == "manage_subjects":
         teacher_tab_manage_subjects()
-    if st.session_state.current_teacher_tab == "attendence_records":
+    if st.session_state.current_teacher_tab == "attendance_records":
         teacher_tab_attendence_records()
 
     footer_dashboard()
 
 def teacher_tab_take_attendence():
     teacher_id = st.session_state.teacher_data['teacher_id']
-    st.header('Take AI Attendence')
+    st.header('Take AI Attendance')
 
-    if 'attendence_images' not in st.session_state:
-        st.session_state.attendence_images = []
+    if 'attendance_images' not in st.session_state:
+        st.session_state.attendance_images = []
 
-    subjects = get_teacher_subject(teacher_id)
+    subjects = get_teacher_subjects(teacher_id)
 
     if not subjects:
         st.warning('You havent created any subjects yet! Please create one to begin!')
@@ -103,19 +103,19 @@ def teacher_tab_take_attendence():
 
     st.divider()
 
-    if st.session_state.attendence_images:
+    if st.session_state.attendance_images:
         st.header('Added Photos')
         gallery_cols = st.columns(4)
 
-        for idx, img in enumerate(st.session_state.attendence_images):
+        for idx, img in enumerate(st.session_state.attendance_images):
             with gallery_cols[idx % 4]:
                 st.image(img, width='stretch', caption=f'Photo {idx+1}')
 
     c1, c2, c3 = st.columns(3)
-    has_photos = bool(st.session_state.attendence_images)
+    has_photos = bool(st.session_state.attendance_images)
     with c1:
         if st.button('Clear all photos', width='stretch', type='tertiary', icon=':material/delete:', disabled=not has_photos):
-            st.session_state.attendence_images = []
+            st.session_state.attendance_images = []
             st.rerun()
 
     with c2:
@@ -123,10 +123,10 @@ def teacher_tab_take_attendence():
             with st.spinner('Deep scanning classroom photos...'):
                 all_detected_ids = {}
 
-                for idx, img in enumerate(st.session_state.attendence_images):
+                for idx, img in enumerate(st.session_state.attendance_images):
                     img_np = np.array(img.convert('RGB'))
 
-                    detected, _, _ = predict_attendence(img_np)
+                    detected, _, _ = predict_attendance(img_np)
 
                     if detected:
                         for sid in detected.keys():
@@ -166,7 +166,7 @@ def teacher_tab_take_attendence():
                     attendence_result_dialog(pd.DataFrame(results), attendence_to_log)
 
     with c3:
-        if st.button('Use Voice Attendence', type='primary', width='stretch', icon=':material/mic:'):
+        if st.button('Use Voice Attendance', type='primary', width='stretch', icon=':material/mic:'):
             voice_attendence_dialog(selected_subject_id)
 
 def teacher_tab_manage_subjects():
@@ -180,7 +180,7 @@ def teacher_tab_manage_subjects():
             create_subject_dialog(teacher_id)
 
     # List all Subjects
-    subjects = get_teacher_subject(teacher_id)
+    subjects = get_teacher_subjects(teacher_id)
     if subjects:
         for sub in subjects:
             stats = [
@@ -207,10 +207,10 @@ def teacher_tab_manage_subjects():
 
     
 def teacher_tab_attendence_records():
-    st.header("Attendence Records")
+    st.header("Attendance Records")
 
     teacher_id = st.session_state.teacher_data['teacher_id']
-    records = get_attendence_for_teacher(teacher_id)
+    records = get_attendance_for_teacher(teacher_id)
 
     if not records:
         return
@@ -237,13 +237,13 @@ def teacher_tab_attendence_records():
         ).reset_index()
     )
 
-    summary['Attendence Stats'] = (
+    summary['Attendance Stats'] = (
         "✅ " + summary['Present_Count'].astype(str) + " /"
         + summary['Total_Count'].astype(str) + ' Students'
     )
 
     display_df = (summary.sort_values(by='ts_group', ascending=False)
-                  [['Time', 'Subject', 'Subject Code', 'Attendence Stats']]
+                  [['Time', 'Subject', 'Subject Code', 'Attendance Stats']]
                   )
 
     st.dataframe(display_df, width='stretch', hide_index=True)
@@ -254,7 +254,7 @@ def login_teacher(username, password):
 
     teacher = teacher_login(username, password)
 
-    if teacher_login:
+    if teacher:
         st.session_state.user_role = 'teacher'
         st.session_state.teacher_data = teacher
         st.session_state.is_logged_in = True

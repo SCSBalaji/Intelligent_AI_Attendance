@@ -3,9 +3,9 @@ import pandas as pd
 from src.database.config import supabase
 from datetime import datetime
 from src.pipelines.voice_pipeline import process_bulk_audio
-from src.components.dialog_attendence_results import show_attendence_result
+from src.components.dialog_attendance_results import show_attendence_result
 
-@st.dialog("Voice Attendence")
+@st.dialog("Voice Attendance")
 def voice_attendence_dialog(selected_subject_id):
     st.write('Record audio of students saying I am present. Then AI will recognize the students')
     
@@ -57,9 +57,9 @@ def voice_attendence_dialog(selected_subject_id):
                     'timestamp': current_timestamp,
                     'is_present': bool(is_present)
                 })
-            st.session_state.voice_attendence_results = (pd.DataFrame(results), attendence_to_log)
+            st.session_state.voice_attendance_results = (pd.DataFrame(results), attendence_to_log)
 
-    if st.session_state.get('voice_attendence_results'):
+    if st.session_state.get('voice_attendance_results'):
         st.divider()
-        df_results, logs = st.session_state.voice_attendence_results
+        df_results, logs = st.session_state.voice_attendance_results
         show_attendence_result(df_results, logs)
