@@ -13,8 +13,8 @@ from src.components.subject_card import subject_card
 from src.components.dialog_add_photo import add_photos_dialog
 from src.pipelines.face_pipeline import predict_attendance
 from src.database.config import supabase
-from src.components.dialog_attendance_results import attendence_result_dialog
-from src.components.dialog_voice_attendance import voice_attendence_dialog
+from src.components.dialog_attendance_results import attendance_result_dialog
+from src.components.dialog_voice_attendance import voice_attendance_dialog
 
 def teacher_screen():
 
@@ -68,15 +68,15 @@ def teacher_dashboard():
     st.divider()
 
     if st.session_state.current_teacher_tab == "take_attendance":
-        teacher_tab_take_attendence()
+        teacher_tab_take_attendance()
     if st.session_state.current_teacher_tab == "manage_subjects":
         teacher_tab_manage_subjects()
     if st.session_state.current_teacher_tab == "attendance_records":
-        teacher_tab_attendence_records()
+        teacher_tab_attendance_records()
 
     footer_dashboard()
 
-def teacher_tab_take_attendence():
+def teacher_tab_take_attendance():
     teacher_id = st.session_state.teacher_data['teacher_id']
     st.header('Take AI Attendance')
 
@@ -140,7 +140,7 @@ def teacher_tab_take_attendence():
                 if not enrolled_students:
                     st.warning('No students enrolled in this course')
                 else:
-                    results, attendence_to_log = [], []
+                    results, attendance_to_log = [], []
 
                     current_timestamp = datetime.now().strftime("%Y-%m-%dT%H:%M:%S")
 
@@ -156,18 +156,18 @@ def teacher_tab_take_attendence():
                             "Status": "✅ Present" if is_present else "❌ Absent"
                         })
 
-                        attendence_to_log.append({
+                        attendance_to_log.append({
                             'student_id': student['student_id'],
                             'subject_id': selected_subject_id,
                             'timestamp': current_timestamp,
                             'is_present': bool(is_present)
                         })
 
-                    attendence_result_dialog(pd.DataFrame(results), attendence_to_log)
+                    attendance_result_dialog(pd.DataFrame(results), attendance_to_log)
 
     with c3:
         if st.button('Use Voice Attendance', type='primary', width='stretch', icon=':material/mic:'):
-            voice_attendence_dialog(selected_subject_id)
+            voice_attendance_dialog(selected_subject_id)
 
 def teacher_tab_manage_subjects():
     teacher_id = st.session_state.teacher_data['teacher_id']
@@ -206,7 +206,7 @@ def teacher_tab_manage_subjects():
 
 
     
-def teacher_tab_attendence_records():
+def teacher_tab_attendance_records():
     st.header("Attendance Records")
 
     teacher_id = st.session_state.teacher_data['teacher_id']

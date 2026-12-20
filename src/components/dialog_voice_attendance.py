@@ -3,10 +3,10 @@ import pandas as pd
 from src.database.config import supabase
 from datetime import datetime
 from src.pipelines.voice_pipeline import process_bulk_audio
-from src.components.dialog_attendance_results import show_attendence_result
+from src.components.dialog_attendance_results import show_attendance_result
 
 @st.dialog("Voice Attendance")
-def voice_attendence_dialog(selected_subject_id):
+def voice_attendance_dialog(selected_subject_id):
     st.write('Record audio of students saying I am present. Then AI will recognize the students')
     
     audio_data = None
@@ -35,7 +35,7 @@ def voice_attendence_dialog(selected_subject_id):
 
             detected_scores = process_bulk_audio(audio_bytes, candidates_dict)
 
-            results, attendence_to_log = [], []
+            results, attendance_to_log = [], []
             
             current_timestamp = datetime.now().strftime("%Y-%m-%dT%H:%M:%S")
 
@@ -51,15 +51,15 @@ def voice_attendence_dialog(selected_subject_id):
                     "Status": "✅ Present" if is_present else "❌ Absent"
                 })
 
-                attendence_to_log.append({
+                attendance_to_log.append({
                     'student_id': student['student_id'],
                     'subject_id': selected_subject_id,
                     'timestamp': current_timestamp,
                     'is_present': bool(is_present)
                 })
-            st.session_state.voice_attendance_results = (pd.DataFrame(results), attendence_to_log)
+            st.session_state.voice_attendance_results = (pd.DataFrame(results), attendance_to_log)
 
     if st.session_state.get('voice_attendance_results'):
         st.divider()
         df_results, logs = st.session_state.voice_attendance_results
-        show_attendence_result(df_results, logs)
+        show_attendance_result(df_results, logs)

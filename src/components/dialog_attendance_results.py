@@ -2,7 +2,7 @@ import streamlit as st
 from src.database.db import create_attendance
 
 
-def show_attendence_result(df, logs):
+def show_attendance_result(df, logs):
     st.write('Please review attendance before confirming')
     st.dataframe(df, hide_index=True, width='stretch')
 
@@ -28,5 +28,5 @@ def show_attendence_result(df, logs):
 
 
 @st.dialog("Attendance Reports")
-def attendence_result_dialog(df, logs):
-    show_attendence_result(df, logs)
+def attendance_result_dialog(df, logs):
+    show_attendance_result(df, logs)
